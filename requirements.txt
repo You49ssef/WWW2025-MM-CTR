@@ -3,3 +3,4 @@ polars
 pyarrow
 scikit-learn
 torch
+lightgbm

@@ -6,7 +6,7 @@
     "auc": 0.644761163508856,
     "logloss": 0.47983506321907043,
     "rows": 128000,
-    "seconds": 179.30822157859802
+    "seconds": 118.11603903770447
   },
   {
     "epoch": 2,
@@ -15,7 +15,7 @@
     "auc": 0.6454344741934007,
     "logloss": 0.47953465580940247,
     "rows": 128000,
-    "seconds": 113.81261467933655
+    "seconds": 98.814608335495
   },
   {
     "epoch": 3,
@@ -24,7 +24,7 @@
     "auc": 0.646265100690578,
     "logloss": 0.4793596863746643,
     "rows": 128000,
-    "seconds": 104.37070488929749
+    "seconds": 84.05198884010315
   },
   {
     "epoch": 4,
@@ -33,7 +33,7 @@
     "auc": 0.6473156154636751,
     "logloss": 0.47897619009017944,
     "rows": 128000,
-    "seconds": 133.55257081985474
+    "seconds": 76.07713484764099
   },
   {
     "epoch": 5,
@@ -42,6 +42,501 @@
     "auc": 0.6483543205896685,
     "logloss": 0.4786170423030853,
     "rows": 128000,
-    "seconds": 151.57488441467285
+    "seconds": 69.7146782875061
+  },
+  {
+    "epoch": 6,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47787966111302377,
+    "auc": 0.6488504587327972,
+    "logloss": 0.4784865379333496,
+    "rows": 128000,
+    "seconds": 60.85374450683594
+  },
+  {
+    "epoch": 7,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4781834573447704,
+    "auc": 0.6496946469882323,
+    "logloss": 0.47823280096054077,
+    "rows": 128000,
+    "seconds": 58.96619462966919
+  },
+  {
+    "epoch": 8,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47757075369358065,
+    "auc": 0.6502255968191779,
+    "logloss": 0.4779612720012665,
+    "rows": 128000,
+    "seconds": 55.33886504173279
+  },
+  {
+    "epoch": 9,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4784367651939392,
+    "auc": 0.6501514508056164,
+    "logloss": 0.47799327969551086,
+    "rows": 128000,
+    "seconds": 53.09144973754883
+  },
+  {
+    "epoch": 10,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4780084494650364,
+    "auc": 0.6501674302008075,
+    "logloss": 0.4779716432094574,
+    "rows": 128000,
+    "seconds": 53.84979176521301
+  },
+  {
+    "epoch": 11,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47584910300374034,
+    "auc": 0.6505227286612647,
+    "logloss": 0.47782832384109497,
+    "rows": 128000,
+    "seconds": 50.34667634963989
+  },
+  {
+    "epoch": 12,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4792312634885311,
+    "auc": 0.6510098476895243,
+    "logloss": 0.47772619128227234,
+    "rows": 128000,
+    "seconds": 51.666049003601074
+  },
+  {
+    "epoch": 13,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47691855469346045,
+    "auc": 0.6511455567410604,
+    "logloss": 0.47759321331977844,
+    "rows": 128000,
+    "seconds": 50.56630539894104
+  },
+  {
+    "epoch": 14,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4776429986953735,
+    "auc": 0.6509170610415866,
+    "logloss": 0.4776343107223511,
+    "rows": 128000,
+    "seconds": 50.15918278694153
+  },
+  {
+    "epoch": 15,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4778747715353966,
+    "auc": 0.6487615359734863,
+    "logloss": 0.47813835740089417,
+    "rows": 128000,
+    "seconds": 50.10016870498657
+  },
+  {
+    "epoch": 16,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4757661384046078,
+    "auc": 0.6510412150094272,
+    "logloss": 0.4779379069805145,
+    "rows": 128000,
+    "seconds": 49.38552117347717
+  },
+  {
+    "epoch": 17,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4755840913951397,
+    "auc": 0.6491040828563329,
+    "logloss": 0.47799208760261536,
+    "rows": 128000,
+    "seconds": 59.85154461860657
+  },
+  {
+    "epoch": 18,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47694759780168533,
+    "auc": 0.6515674914730454,
+    "logloss": 0.47740066051483154,
+    "rows": 128000,
+    "seconds": 50.097033977508545
+  },
+  {
+    "epoch": 19,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4764631394147873,
+    "auc": 0.651246831130763,
+    "logloss": 0.47746095061302185,
+    "rows": 128000,
+    "seconds": 47.69128894805908
+  },
+  {
+    "epoch": 20,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4728615211844444,
+    "auc": 0.6516873887324914,
+    "logloss": 0.4775710701942444,
+    "rows": 128000,
+    "seconds": 1635.9048686027527
+  },
+  {
+    "epoch": 21,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4752964680492878,
+    "auc": 0.651313236570056,
+    "logloss": 0.47745490074157715,
+    "rows": 128000,
+    "seconds": 46.98989653587341
+  },
+  {
+    "epoch": 22,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4761325641274452,
+    "auc": 0.6524042746573907,
+    "logloss": 0.47736942768096924,
+    "rows": 128000,
+    "seconds": 49.20339870452881
+  },
+  {
+    "epoch": 23,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4784023066163063,
+    "auc": 0.6523977560900738,
+    "logloss": 0.47742706537246704,
+    "rows": 128000,
+    "seconds": 50.27162766456604
+  },
+  {
+    "epoch": 24,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4743363884091377,
+    "auc": 0.6521620072638163,
+    "logloss": 0.47733065485954285,
+    "rows": 128000,
+    "seconds": 48.14962291717529
+  },
+  {
+    "epoch": 25,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4780368870198727,
+    "auc": 0.6521884907135925,
+    "logloss": 0.47748157382011414,
+    "rows": 128000,
+    "seconds": 49.48593354225159
+  },
+  {
+    "epoch": 26,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4762031670212746,
+    "auc": 0.6521081823972953,
+    "logloss": 0.4772246181964874,
+    "rows": 128000,
+    "seconds": 48.82908368110657
+  },
+  {
+    "epoch": 27,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47783470910787584,
+    "auc": 0.6520405812470269,
+    "logloss": 0.4772859215736389,
+    "rows": 128000,
+    "seconds": 48.80041241645813
+  },
+  {
+    "epoch": 28,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4768271028995514,
+    "auc": 0.6529176977612314,
+    "logloss": 0.4770318269729614,
+    "rows": 128000,
+    "seconds": 48.56693959236145
+  },
+  {
+    "epoch": 29,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47455839332938193,
+    "auc": 0.6524889726198512,
+    "logloss": 0.47713199257850647,
+    "rows": 128000,
+    "seconds": 49.207608699798584
+  },
+  {
+    "epoch": 30,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4736922331750393,
+    "auc": 0.6521701974884789,
+    "logloss": 0.4772558808326721,
+    "rows": 128000,
+    "seconds": 49.073015451431274
+  },
+  {
+    "epoch": 31,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47722079148888585,
+    "auc": 0.6530210793657583,
+    "logloss": 0.47708719968795776,
+    "rows": 128000,
+    "seconds": 49.55678606033325
+  },
+  {
+    "epoch": 32,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47681899112463,
+    "auc": 0.6529178375564724,
+    "logloss": 0.4769454300403595,
+    "rows": 128000,
+    "seconds": 49.624626874923706
+  },
+  {
+    "epoch": 33,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47617011734843256,
+    "auc": 0.6519807517726335,
+    "logloss": 0.4771179258823395,
+    "rows": 128000,
+    "seconds": 49.481077432632446
+  },
+  {
+    "epoch": 34,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47693797934055326,
+    "auc": 0.6512039939056091,
+    "logloss": 0.4772981107234955,
+    "rows": 128000,
+    "seconds": 48.879613399505615
+  },
+  {
+    "epoch": 35,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47569900771975515,
+    "auc": 0.6526632489051691,
+    "logloss": 0.47723066806793213,
+    "rows": 128000,
+    "seconds": 48.65099096298218
+  },
+  {
+    "epoch": 36,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47324939173460007,
+    "auc": 0.6533870483229909,
+    "logloss": 0.47683021426200867,
+    "rows": 128000,
+    "seconds": 49.368924379348755
+  },
+  {
+    "epoch": 37,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4749269704222679,
+    "auc": 0.6529298168855172,
+    "logloss": 0.47694799304008484,
+    "rows": 128000,
+    "seconds": 49.01264834403992
+  },
+  {
+    "epoch": 38,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4744232558608055,
+    "auc": 0.6533690464054577,
+    "logloss": 0.4768710434436798,
+    "rows": 128000,
+    "seconds": 50.0656476020813
+  },
+  {
+    "epoch": 39,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47633435824513437,
+    "auc": 0.6538434131811584,
+    "logloss": 0.47678735852241516,
+    "rows": 128000,
+    "seconds": 48.03274607658386
+  },
+  {
+    "epoch": 40,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4782471288740635,
+    "auc": 0.6529408579557724,
+    "logloss": 0.4770065248012543,
+    "rows": 128000,
+    "seconds": 47.91986036300659
+  },
+  {
+    "epoch": 1,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47394126492738725,
+    "auc": 0.654198739233492,
+    "logloss": 0.47655266523361206,
+    "rows": 128000,
+    "seconds": 119.31674265861511
+  },
+  {
+    "epoch": 2,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.470726383715868,
+    "auc": 0.654138552333607,
+    "logloss": 0.4766814410686493,
+    "rows": 128000,
+    "seconds": 98.19694805145264
+  },
+  {
+    "epoch": 3,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4741434379816055,
+    "auc": 0.6540899451665202,
+    "logloss": 0.476533979177475,
+    "rows": 128000,
+    "seconds": 84.85732507705688
+  },
+  {
+    "epoch": 4,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47372033724188806,
+    "auc": 0.6544524941349628,
+    "logloss": 0.47647228837013245,
+    "rows": 128000,
+    "seconds": 65.08434891700745
+  },
+  {
+    "epoch": 5,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47449827566742897,
+    "auc": 0.6543733460543713,
+    "logloss": 0.47642645239830017,
+    "rows": 128000,
+    "seconds": 66.04859638214111
+  },
+  {
+    "epoch": 6,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47570069691538813,
+    "auc": 0.6545508536400012,
+    "logloss": 0.4763871431350708,
+    "rows": 128000,
+    "seconds": 61.71397089958191
+  },
+  {
+    "epoch": 7,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4760455164015293,
+    "auc": 0.6542331652829884,
+    "logloss": 0.4764094650745392,
+    "rows": 128000,
+    "seconds": 56.37218165397644
+  },
+  {
+    "epoch": 8,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4756793267726898,
+    "auc": 0.6543525542255557,
+    "logloss": 0.47641944885253906,
+    "rows": 128000,
+    "seconds": 55.58756947517395
+  },
+  {
+    "epoch": 9,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4769713340699673,
+    "auc": 0.6542657185676168,
+    "logloss": 0.4764569103717804,
+    "rows": 128000,
+    "seconds": 54.13063907623291
+  },
+  {
+    "epoch": 10,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4762962926328182,
+    "auc": 0.654594209603232,
+    "logloss": 0.4764162302017212,
+    "rows": 128000,
+    "seconds": 52.75898051261902
+  },
+  {
+    "epoch": 11,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47391970658302307,
+    "auc": 0.6545507402757259,
+    "logloss": 0.4764077365398407,
+    "rows": 128000,
+    "seconds": 51.24648928642273
+  },
+  {
+    "epoch": 12,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47771221524477003,
+    "auc": 0.6547460263170872,
+    "logloss": 0.476301372051239,
+    "rows": 128000,
+    "seconds": 49.91922664642334
+  },
+  {
+    "epoch": 13,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4753495175242424,
+    "auc": 0.6543198123334429,
+    "logloss": 0.47639110684394836,
+    "rows": 128000,
+    "seconds": 49.55500030517578
+  },
+  {
+    "epoch": 14,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47611515775322916,
+    "auc": 0.6548570885874934,
+    "logloss": 0.4763071537017822,
+    "rows": 128000,
+    "seconds": 48.456053733825684
+  },
+  {
+    "epoch": 15,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47658748814463614,
+    "auc": 0.654155440640846,
+    "logloss": 0.4763934910297394,
+    "rows": 128000,
+    "seconds": 49.57574224472046
+  },
+  {
+    "epoch": 16,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47420002913475034,
+    "auc": 0.6548168715376849,
+    "logloss": 0.4763433039188385,
+    "rows": 128000,
+    "seconds": 48.74377393722534
+  },
+  {
+    "epoch": 17,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4740541473925114,
+    "auc": 0.65418003331814,
+    "logloss": 0.47637006640434265,
+    "rows": 128000,
+    "seconds": 48.70559358596802
+  },
+  {
+    "epoch": 18,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.47563682195544243,
+    "auc": 0.6549482013642557,
+    "logloss": 0.4762440621852875,
+    "rows": 128000,
+    "seconds": 48.55897331237793
+  },
+  {
+    "epoch": 19,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4751773977279663,
+    "auc": 0.6548659007362911,
+    "logloss": 0.4762501120567322,
+    "rows": 128000,
+    "seconds": 48.72264218330383
+  },
+  {
+    "epoch": 20,
+    "architecture": "baseline_transformer_residual",
+    "train_loss": 0.4715410691201687,
+    "auc": 0.6549985447677178,
+    "logloss": 0.4762640595436096,
+    "rows": 128000,
+    "seconds": 50.752081871032715
   }
 ]

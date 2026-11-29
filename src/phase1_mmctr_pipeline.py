@@ -600,7 +600,7 @@ def parse_args():
     parser.add_argument("--max_steps", type=int, default=0)
     parser.add_argument("--amp", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--resume", action="store_true")
-    return parser.parse_args()
+    return parser.parse_known_args()[0]
 
 
 if __name__ == "__main__":

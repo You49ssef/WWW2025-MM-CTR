@@ -194,7 +194,9 @@ def parse_args():
     parser.add_argument("--seed", type=int, default=2025)
     parser.add_argument("--amp", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--predict_only", action="store_true")
-    return parser.parse_args()
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--tag", default="")
+    return parser.parse_known_args()[0]
 
 
 def main() -> None:
@@ -266,10 +268,27 @@ def main() -> None:
         enabled=args.amp and device.type == "cuda",
     )
     loss_fn = nn.BCEWithLogitsLoss()
-    best_auc = -1.0
     checkpoint_dir = OUT / "checkpoints"
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    tag_suffix = f"_{args.tag}" if args.tag else ""
+    best_path = checkpoint_dir / f"baseline_{args.architecture}_residual{tag_suffix}_best.pt"
+    latest_path = checkpoint_dir / f"baseline_{args.architecture}_residual{tag_suffix}_latest.pt"
+    history_path = OUT / f"baseline_{args.architecture}_residual{tag_suffix}_history.json"
+
+    best_auc = -1.0
+    if best_path.exists():
+        previous = torch.load(best_path, map_location="cpu")
+        best_auc = float(previous.get("best_auc", -1.0))
+        print(f"Existing best AUC: {best_auc:.6f}")
+
     history = []
+    if args.resume and latest_path.exists():
+        checkpoint = torch.load(latest_path, map_location=device)
+        model.load_state_dict(checkpoint["model_state"])
+        best_auc = max(best_auc, float(checkpoint.get("best_auc", -1.0)))
+        if history_path.exists():
+            history = json.loads(history_path.read_text())
+        print(f"Resumed residual training from epoch {len(history)}")
 
     for epoch in range(args.epochs):
         model.train()
@@ -308,7 +327,7 @@ def main() -> None:
         metrics = evaluate(model, valid_loader, device)
         record = {
             "epoch": epoch + 1,
-            "architecture": f"baseline_{args.architecture}_residual",
+            "architecture": f"baseline_{args.architecture}_residual{tag_suffix}",
             "train_loss": running_loss / max(rows, 1),
             "auc": metrics["auc"],
             "logloss": metrics["logloss"],
@@ -317,6 +336,17 @@ def main() -> None:
         }
         history.append(record)
         print(json.dumps(record, indent=2))
+        torch.save(
+            {
+                "epoch": epoch,
+                "model_state": model.state_dict(),
+                "baseline_checkpoint": str(CHECKPOINT),
+                "architecture": record["architecture"],
+                "best_auc": best_auc,
+                "config": vars(args),
+            },
+            latest_path,
+        )
         if metrics["auc"] > best_auc:
             best_auc = metrics["auc"]
             torch.save(
@@ -328,24 +358,20 @@ def main() -> None:
                     "best_auc": best_auc,
                     "config": vars(args),
                 },
-                checkpoint_dir / f"baseline_{args.architecture}_residual_best.pt",
+                best_path,
             )
 
-    (OUT / f"baseline_{args.architecture}_residual_history.json").write_text(
-        json.dumps(history, indent=2)
-    )
+    history_path.write_text(json.dumps(history, indent=2))
 
-    residual_checkpoint = (
-        checkpoint_dir / f"baseline_{args.architecture}_residual_best.pt"
-    )
     write_test_predictions(
-        residual_checkpoint,
+        best_path,
         args.architecture,
         baseline,
         metadata,
         device,
         args.batch_size,
         args.amp,
+        tag_suffix,
     )
 
 
@@ -358,6 +384,7 @@ def write_test_predictions(
     device: torch.device,
     batch_size: int,
     amp: bool,
+    tag_suffix: str = "",
 ) -> None:
     model = BaselineResidualSequential(
         baseline,
@@ -393,11 +420,11 @@ def write_test_predictions(
     submission_dir = OUT / "submissions"
     submission_dir.mkdir(parents=True, exist_ok=True)
     np.save(
-        submission_dir / f"baseline_{architecture}_residual_test_probabilities.npy",
+        submission_dir / f"baseline_{architecture}_residual{tag_suffix}_test_probabilities.npy",
         probabilities,
     )
     np.savetxt(
-        submission_dir / f"baseline_{architecture}_residual_submission.csv",
+        submission_dir / f"baseline_{architecture}_residual{tag_suffix}_submission.csv",
         probabilities,
         fmt="%.10f",
     )

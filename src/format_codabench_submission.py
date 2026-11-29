@@ -7,7 +7,14 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 SUBMISSION_DIR = ROOT / "artifacts" / "submissions"
-SOURCE = SUBMISSION_DIR / "baseline_transformer_residual_test_probabilities.npy"
+FINAL_BLEND = SUBMISSION_DIR / "final_blend_test_probabilities.npy"
+ENSEMBLE = SUBMISSION_DIR / "seed_ensemble_test_probabilities.npy"
+SINGLE = SUBMISSION_DIR / "baseline_transformer_residual_test_probabilities.npy"
+SOURCE = (
+    FINAL_BLEND
+    if FINAL_BLEND.exists()
+    else (ENSEMBLE if ENSEMBLE.exists() else SINGLE)
+)
 CSV_PATH = SUBMISSION_DIR / "prediction.csv"
 ZIP_PATH = SUBMISSION_DIR / "prediction.zip"
 EXPECTED_ROWS = 343_025

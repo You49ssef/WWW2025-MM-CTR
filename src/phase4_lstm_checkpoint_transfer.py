@@ -162,7 +162,7 @@ def parse_args():
         action=argparse.BooleanOptionalAction,
         default=True,
     )
-    return parser.parse_args()
+    return parser.parse_known_args()[0]
 
 
 @torch.inference_mode()

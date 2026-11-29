@@ -63,6 +63,17 @@ Train the LSTM residual model using the GRU residual checkpoint:
 python src/phase4_lstm_checkpoint_transfer.py --epochs 5 --batch_size 128 --lr 0.0001 --max_steps 1000
 ```
 
+Train LightGBM v2 (tabular features + history aggregates):
+
+```bash
+python src/phase6_lgbm_v2.py
+```
+
+The script checkpoints the booster every chunk of rounds into
+`artifacts/lgbm_v2_model.txt`; resume with `src/phase6c_lgbm_resume.py`.
+Kaggle/Colab entrypoint: `src/kaggle_lgbm_v2.py` (CPU only, writes
+`prediction.zip` directly).
+
 Training artifacts are written under `src/artifacts/`.
 The checkpoint-transfer scripts require their preceding checkpoints to exist.
 
@@ -73,8 +84,14 @@ Validation results from the recorded experiments:
 | Model | Training budget | AUC | LogLoss |
 |---|---:|---:|---:|
 | Baseline | Full train set, 1 epoch | 0.644562 | 0.479812 |
-| Baseline + Transformer residual | 5 × 1,000 batches | 0.648354 | 0.478617 |
-| Baseline + GRU + LSTM residual | 30 additional × 1,000 batches | 0.645339 | 0.479560 |
+| Baseline + Transformer residual | 5 + 40 + 20 × 1,000 batches | 0.654999 | 0.476264 |
+| Baseline + GRU residual | 40 × 1,000 batches | 0.645539 | 0.479511 |
+| Baseline + GRU→LSTM residual | 39 × 1,000 batches | 0.645339 | 0.479560 |
+| NN ensemble (3 transformer seeds) | — | 0.655431 | 0.476170 |
+| LightGBM v1 (8 features) | 2,000 rounds | 0.720813 | 0.449866 |
+| LightGBM v2 (14 features) | 1,250 trees | 0.740351 | 0.439621 |
+| LightGBM v2 (14 features) | 2,250 trees | 0.747299 | 0.435821 |
+| **Final blend (0.88 LGBM + 0.12 NN)** | — | **0.747759** | **0.436859** |
 
 These are local validation results, not competition leaderboard scores. Each
 1,000-batch run uses 128 examples per batch; it is not a full pass over the
@@ -84,8 +101,8 @@ These are local validation results, not competition leaderboard scores. Each
 
 `submission/prediction.zip` contains `prediction.csv` with columns
 `ID,Task1&2` and 343,025 rows. The IDs are sequential (`0` through `343024`)
-in test input order. The submission was generated from the best validation
-Transformer residual checkpoint.
+in test input order. The submission is the validated blend
+`0.88 * LightGBM_v2(2250 trees) + 0.12 * NN seed ensemble`.
 
 To reformat predictions after generating
 `src/artifacts/submissions/baseline_transformer_residual_test_probabilities.npy`,
