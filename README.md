@@ -4,7 +4,9 @@ Code and selected results for the WWW2025 multimodal CTR prediction project.
 
 ## Contents
 
-- `src/`: data audit, training, checkpoint transfer, and submission-format scripts.
+- `src/MMCTR_Task12_Pipeline.ipynb`: **self-contained pipeline** — Task 1
+  multimodal embeddings + Task 2 CTR model (baseline MLP + residual
+  Transformer), trained in cascade, ending with `predictioin.csv`.
 - `results/`: validation metrics and training histories.
 - `submission/`: Codabench-ready `prediction.csv` and `prediction.zip`.
 
@@ -39,43 +41,20 @@ For large-scale training, a CUDA GPU is strongly recommended.
 
 ## Workflow
 
-Run the dataset audit:
+Everything runs inside `src/MMCTR_Task12_Pipeline.ipynb`:
 
-```bash
-python src/phase0_dataset_audit.py
-```
+1. Build the feature cache from the five Parquet files.
+2. **Task 1** — train `MultimodalItemEncoder` (contrastive + reconstruction,
+   no CTR labels) → 128-d item embeddings.
+3. Swap `item_emb_d128` for the custom embeddings in `item_table`.
+4. Train the baseline MLP (3 epochs), then the residual Transformer
+   (40 epochs, frozen baseline), then joint fine-tuning
+   (unfrozen baseline @ 3e-5, then @ 1e-5, learnable residual scale).
+5. Write `prediction.csv` / `predictioin.csv` (343,025 rows, `ID,Task1&2`).
 
-Train the baseline:
-
-```bash
-python src/phase1_mmctr_pipeline.py --data_dir src/data --out_dir src/artifacts --architecture baseline --epochs 1 --batch_size 512
-```
-
-Train a sequential residual model using the baseline checkpoint:
-
-```bash
-python src/phase3_checkpoint_transfer.py --architecture transformer --epochs 5 --batch_size 128 --lr 0.0001 --max_steps 1000
-```
-
-Train the LSTM residual model using the GRU residual checkpoint:
-
-```bash
-python src/phase4_lstm_checkpoint_transfer.py --epochs 5 --batch_size 128 --lr 0.0001 --max_steps 1000
-```
-
-Train LightGBM v2 (tabular features + history aggregates):
-
-```bash
-python src/phase6_lgbm_v2.py
-```
-
-The script checkpoints the booster every chunk of rounds into
-`artifacts/lgbm_v2_model.txt`; resume with `src/phase6c_lgbm_resume.py`.
-Kaggle/Colab entrypoint: `src/kaggle_lgbm_v2.py` (CPU only, writes
-`prediction.zip` directly).
-
-Training artifacts are written under `src/artifacts/`.
-The checkpoint-transfer scripts require their preceding checkpoints to exist.
+On Kaggle: attach the `www2025-mm-ctr` dataset, pick a GPU runtime, and run
+all cells top-to-bottom. Epoch budgets are configurable in the first code
+cell.
 
 ## Validation results
 
