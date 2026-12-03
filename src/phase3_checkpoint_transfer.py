@@ -34,11 +34,15 @@ class BaselineResidualSequential(nn.Module):
         architecture: str,
         sequence_length: int,
         dim: int = 128,
+        item_engagement: np.ndarray | None = None,
+        unfreeze_baseline: bool = False,
     ):
         super().__init__()
         self.baseline = baseline
-        for parameter in self.baseline.parameters():
-            parameter.requires_grad_(False)
+        self.unfreeze_baseline = unfreeze_baseline
+        if not unfreeze_baseline:
+            for parameter in self.baseline.parameters():
+                parameter.requires_grad_(False)
 
         self.time_embedding = nn.Embedding(96, 16)
         self.position_embedding = nn.Embedding(sequence_length, dim)
@@ -67,6 +71,31 @@ class BaselineResidualSequential(nn.Module):
             )
             self.sequence_projector = nn.Linear(dim + 16, dim)
             self.sequence_pool = nn.Linear(dim, dim)
+        elif architecture == "transformer2":
+            if item_engagement is None:
+                raise ValueError(
+                    "transformer2 requires item_engagement array"
+                )
+            self.register_buffer(
+                "item_engagement",
+                torch.from_numpy(np.asarray(item_engagement)).float(),
+            )
+            self.engagement_projector = nn.Linear(2, 16)
+            encoder = nn.TransformerEncoderLayer(
+                d_model=dim + 32,
+                nhead=4,
+                dim_feedforward=512,
+                dropout=0.1,
+                activation="gelu",
+                batch_first=True,
+                norm_first=True,
+            )
+            self.sequence_encoder = nn.TransformerEncoder(
+                encoder,
+                num_layers=2,
+            )
+            self.sequence_projector = nn.Linear(dim + 32, dim)
+            self.sequence_pool = nn.Linear(dim, dim)
         else:
             raise ValueError(f"Unsupported architecture: {architecture}")
 
@@ -77,11 +106,7 @@ class BaselineResidualSequential(nn.Module):
             nn.Linear(128, 1),
         )
         self.architecture = architecture
-        self.register_buffer(
-            "residual_scale",
-            torch.tensor(0.1),
-            persistent=True,
-        )
+        self.residual_scale = nn.Parameter(torch.tensor(0.1))
 
     def time_buckets(
         self,
@@ -106,13 +131,16 @@ class BaselineResidualSequential(nn.Module):
             device=batch["hist"].device,
         )
         position_token = self.position_embedding(position).unsqueeze(0)
-        sequence_input = torch.cat(
-            (
-                history_item + position_token,
-                time_token,
-            ),
-            dim=-1,
-        )
+        sequence_parts = [
+            history_item + position_token,
+            time_token,
+        ]
+        if self.architecture == "transformer2":
+            engagement = self.item_engagement[
+                batch["hist"].clamp(min=0)
+            ]
+            sequence_parts.append(self.engagement_projector(engagement))
+        sequence_input = torch.cat(sequence_parts, dim=-1)
         sequence_input = sequence_input.masked_fill(
             ~valid_mask.unsqueeze(-1),
             0,
@@ -162,6 +190,8 @@ class BaselineResidualSequential(nn.Module):
         sequence_repr = self.sequence_pool(sequence_repr)
 
         residual = self.residual_head(sequence_repr).squeeze(-1)
+        if self.unfreeze_baseline:
+            return baseline_logit + self.residual_scale * residual
         return baseline_logit.detach() + self.residual_scale * residual
 
 
@@ -185,7 +215,11 @@ def evaluate(model: nn.Module, loader: DataLoader, device: torch.device) -> dict
 
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--architecture", choices=("gru", "transformer"), default="gru")
+    parser.add_argument(
+        "--architecture",
+        choices=("gru", "transformer", "transformer2"),
+        default="gru",
+    )
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--batch_size", type=int, default=128)
     parser.add_argument("--lr", type=float, default=1e-4)
@@ -196,6 +230,7 @@ def parse_args():
     parser.add_argument("--predict_only", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--tag", default="")
+    parser.add_argument("--unfreeze_baseline", action="store_true")
     return parser.parse_known_args()[0]
 
 
@@ -223,10 +258,17 @@ def main() -> None:
     baseline.to(device)
     baseline.eval()
 
+    item_engagement = None
+    engagement_path = CACHE / "item_engagement.npy"
+    if engagement_path.exists():
+        item_engagement = np.load(engagement_path)
+
     model = BaselineResidualSequential(
         baseline,
         args.architecture,
         metadata["sequence_length"],
+        item_engagement=item_engagement,
+        unfreeze_baseline=args.unfreeze_baseline,
     ).to(device)
 
     if args.predict_only:
@@ -386,10 +428,15 @@ def write_test_predictions(
     amp: bool,
     tag_suffix: str = "",
 ) -> None:
+    engagement_path = CACHE / "item_engagement.npy"
+    item_engagement = (
+        np.load(engagement_path) if engagement_path.exists() else None
+    )
     model = BaselineResidualSequential(
         baseline,
         architecture,
         metadata["sequence_length"],
+        item_engagement=item_engagement,
     ).to(device)
     checkpoint = torch.load(checkpoint_path, map_location=device)
     model.load_state_dict(checkpoint["model_state"])

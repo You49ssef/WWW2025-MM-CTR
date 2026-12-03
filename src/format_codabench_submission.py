@@ -7,13 +7,18 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 SUBMISSION_DIR = ROOT / "artifacts" / "submissions"
-FINAL_BLEND = SUBMISSION_DIR / "final_blend_test_probabilities.npy"
-ENSEMBLE = SUBMISSION_DIR / "seed_ensemble_test_probabilities.npy"
+T1U3 = SUBMISSION_DIR / "baseline_transformer_residual_t1u3_test_probabilities.npy"
+T1U2 = SUBMISSION_DIR / "baseline_transformer_residual_t1u2_test_probabilities.npy"
+T1U = SUBMISSION_DIR / "baseline_transformer_residual_t1u_test_probabilities.npy"
+T1 = SUBMISSION_DIR / "baseline_transformer_residual_t1_test_probabilities.npy"
+TASK2 = SUBMISSION_DIR / "baseline_transformer_residual_task2_test_probabilities.npy"
 SINGLE = SUBMISSION_DIR / "baseline_transformer_residual_test_probabilities.npy"
-SOURCE = (
-    FINAL_BLEND
-    if FINAL_BLEND.exists()
-    else (ENSEMBLE if ENSEMBLE.exists() else SINGLE)
+SOURCE = T1U3 if T1U3.exists() else (
+    T1U2 if T1U2.exists() else (
+        T1U if T1U.exists() else (
+            T1 if T1.exists() else (TASK2 if TASK2.exists() else SINGLE)
+        )
+    )
 )
 CSV_PATH = SUBMISSION_DIR / "prediction.csv"
 ZIP_PATH = SUBMISSION_DIR / "prediction.zip"
