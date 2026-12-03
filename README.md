@@ -1,105 +1,155 @@
-# WWW2025 MM-CTR
+# WWW2025 MM-CTR — Task 1 & Task 2
 
-Code and selected results for the WWW2025 multimodal CTR prediction project.
+Compliant single-model solution for the WWW2025 EReL@MIR Multimodal CTR
+Prediction Challenge. Local validation **AUC = 0.7041**.
 
-## Contents
+Everything runs inside one self-contained notebook:
 
-- `src/MMCTR_Task12_Pipeline.ipynb`: **self-contained pipeline** — Task 1
-  multimodal embeddings + Task 2 CTR model (baseline MLP + residual
-  Transformer), trained in cascade, ending with `predictioin.csv`.
-- `results/`: validation metrics and training histories.
-- `submission/`: Codabench-ready `prediction.csv` and `prediction.zip`.
+- `src/MMCTR_Task12_Pipeline.ipynb` — full pipeline, top to bottom
+- `submission/prediction.zip` — Codabench-ready predictions (`ID,Task1&2`,
+  343,025 rows)
+- `results/` — validation metrics and training histories
 
-The dataset and model checkpoints are intentionally not included. Dataset files
-are large, and the checkpoints exceed GitHub's 100 MB per-file limit. Keep the
-dataset locally or in Kaggle. If checkpoints must be versioned, use Git LFS or
-an appropriate model-artifact store.
+## Solution overview
+
+Two **separate, disjoint** models trained in cascade, as required by the
+Task 1&2 rules:
+
+```
+Task 1 (embeddings, no CTR labels)
+  item_raw_feature (BERT 768d + CLIP 1024d + tags)
+        │
+        ▼
+  MultimodalItemEncoder ──► 128-d embedding per item
+        │
+        ▼  replaces item_emb_d128 inside item_table
+Task 2 (CTR model, end-to-end, single neural net)
+  Baseline MLP  +  Residual Transformer
+        │
+        ▼
+  pCTR = sigmoid(logit_base + scale * logit_residual)
+```
+
+## Architecture — Task 1: MultimodalItemEncoder
+
+Learns one 128-dimensional embedding per item **without using CTR labels**
+(contrastive + reconstruction objective only).
+
+| Component | Details |
+|---|---|
+| Text encoder | Linear 768 → 512 → 128, ReLU, Dropout 0.2, LayerNorm |
+| Image encoder | Linear 1024 → 512 → 128, ReLU, Dropout 0.2, LayerNorm |
+| Tag encoder | tag embedding 32d → IDF-weighted mean pooling → MLP → 128d |
+| Fusion | concat(3 × 128) → 256 → 128 (the final item embedding) |
+| Projections | 128 → 64 heads for text/image contrastive loss |
+| Decoders | reconstruct BERT (768d) and CLIP (1024d) from fused embedding |
+
+**Loss** = InfoNCE contrastive(text ↔ image, temperature 0.07)
++ MSE reconstruction (weight 1.0)
+
+**Training** : 15 epochs max, 90/10 item-level split, early stopping
+(patience 4), AdamW lr 2e-4, batch 256, AMP, grad clip 1.0.
+Output embeddings are L2-normalized; item id 0 stays zero padding.
+
+## Architecture — Task 2: CTR predictor
+
+A **single neural network** with two paths fused residually.
+
+### A. Baseline MLP (non-sequential features)
+
+```
+Item candidate:
+  item_table[384d] = [Task1 emb 128 | proj(BERT) 128 | proj(CLIP) 128]
+  → ItemTower: Linear(384→256→128 GELU) + tag embedding → item_repr 128d
+
+Collaborative features:
+  user_embedding(64) + item_id_embedding(64)
+  + likes_embedding(16) + views_embedding(16)
+
+MLP: concat(288) → 256 GELU Dropout0.1 → 128 GELU Dropout0.1 → logit
+```
+
+### B. Residual Transformer (50-item history)
+
+```
+Per history item:
+  item_tower(item) 128d + position_embedding(128d)
+  + time_bucket_embedding(16d, 96 log buckets)
+  → token 144d   (padding masked)
+
+TransformerEncoder: 1 layer, d_model=144, 4 heads,
+  ff=256, GELU, pre-norm, dropout 0.1
+
+Target-aware pooling:
+  attention_t = <encoder_out_t, item_candidate>   (dot product)
+  → masked softmax → weighted sum → sequence_repr 128d
+  → Linear pool → residual head (128→128 GELU Dropout → 1)
+```
+
+### C. Fusion
+
+```
+logit_final = logit_baseline + residual_scale * logit_residual
+pCTR        = sigmoid(logit_final)
+```
+
+`residual_scale` is a **learnable parameter** (init 0.1).
+
+## Training schedule
+
+| Phase | What | Budget | Valid AUC |
+|---|---|---:|---:|
+| 0 | Feature cache (organizer embeddings) | — | — |
+| 1 | Task 1 embedding encoder | 15 epochs | — |
+| 2 | Baseline MLP | 3 full epochs, lr 3e-4 cosine | 0.6889 |
+| 3 | Residual Transformer (baseline frozen) | 40 × 1000 steps, lr 1e-4 | 0.6987 |
+| 4 | Joint fine-tune (all unfrozen) | 15 × 1000 steps, lr 3e-5 | 0.7027 |
+| 5 | Fine-tune | 15 × 1000 steps, lr 1e-5 | 0.7039 |
+| 6 | Learnable residual scale | 10 × 1000 steps, lr 1e-5 | **0.7041** |
+
+Best checkpoint per phase is kept by validation AUC; test predictions are
+regenerated from the best checkpoint only.
+
+## Compliance (official Task 1&2 rules)
+
+- Two **separate, disjoint** models trained in cascade — no joint
+  embedding/CTR training, no CTR labels in Task 1.
+- Only the 128-d `item_emb` slot is replaced; **no additional features**,
+  data split unchanged.
+- Single neural network for CTR — no tree models, no ensembles/blending.
+- End-to-end training on the official train split; validation on the
+  official valid split; no test-label usage.
 
 ## Data
 
-Place the five Parquet files in `src/data/`:
+Five Parquet files (MicroLens_1M_x2): `train`, `valid`, `test_unlabeled`,
+`item_info`, `item_raw_feature`. Place them in `data/` locally, or attach
+the Kaggle dataset `www2025-mm-ctr`.
 
-- `train.parquet`
-- `valid.parquet`
-- `test_unlabeled.parquet`
-- `item_info.parquet`
-- `item_raw_feature.parquet`
+## Reproduce
 
-Do not use the test labels; they are unavailable. The provided preprocessing
-preserves item ID 0 as padding and keeps test predictions in input row order.
+Open `src/MMCTR_Task12_Pipeline.ipynb` and run all cells top-to-bottom.
 
-## Environment
+- **Kaggle**: GPU runtime (T4), attach the dataset. Full run ≈ 8–12 h;
+  checkpoints in `artifacts/checkpoints/` allow `--resume` if the session
+  times out.
+- **Local**: Python 3.11 + CUDA GPU recommended. `pip install polars torch
+  scikit-learn`.
 
-Use Python 3.10+ and install dependencies:
+Epoch budgets are configurable in the first code cell
+(`EPOCHS_BASELINE`, `EPOCHS_RESIDUAL`, `EPOCHS_FT_*`).
 
-```bash
-python -m pip install -r requirements.txt
-```
+## Results
 
-The training scripts use CUDA when available and otherwise fall back to CPU.
-For large-scale training, a CUDA GPU is strongly recommended.
+| Model | AUC (local valid) |
+|---|---:|
+| Baseline NN (1 epoch, early version) | 0.6446 |
+| + residual Transformer | 0.6550 |
+| Strengthened baseline (3 epochs) | 0.6889 |
+| + residual on organizer embeddings | 0.6982 |
+| **Task 1&2 cascade (custom embeddings)** | **0.7002** |
+| + joint fine-tune | 0.7027 |
+| + lr 1e-5 fine-tune | 0.7039 |
+| **+ learnable residual scale (final)** | **0.7041** |
 
-## Workflow
-
-Everything runs inside `src/MMCTR_Task12_Pipeline.ipynb`:
-
-1. Build the feature cache from the five Parquet files.
-2. **Task 1** — train `MultimodalItemEncoder` (contrastive + reconstruction,
-   no CTR labels) → 128-d item embeddings.
-3. Swap `item_emb_d128` for the custom embeddings in `item_table`.
-4. Train the baseline MLP (3 epochs), then the residual Transformer
-   (40 epochs, frozen baseline), then joint fine-tuning
-   (unfrozen baseline @ 3e-5, then @ 1e-5, learnable residual scale).
-5. Write `prediction.csv` / `predictioin.csv` (343,025 rows, `ID,Task1&2`).
-
-On Kaggle: attach the `www2025-mm-ctr` dataset, pick a GPU runtime, and run
-all cells top-to-bottom. Epoch budgets are configurable in the first code
-cell.
-
-## Validation results
-
-Validation results from the recorded experiments:
-
-| Model | Training budget | AUC | LogLoss |
-|---|---:|---:|---:|
-| Baseline | Full train set, 1 epoch | 0.644562 | 0.479812 |
-| Baseline + Transformer residual | 5 + 40 + 20 × 1,000 batches | 0.654999 | 0.476264 |
-| Baseline + GRU residual | 40 × 1,000 batches | 0.645539 | 0.479511 |
-| Baseline + GRU→LSTM residual | 39 × 1,000 batches | 0.645339 | 0.479560 |
-| NN ensemble (3 transformer seeds) | — | 0.655431 | 0.476170 |
-| LightGBM v1 (8 features) | 2,000 rounds | 0.720813 | 0.449866 |
-| LightGBM v2 (14 features) | 1,250 trees | 0.740351 | 0.439621 |
-| LightGBM v2 (14 features) | 2,250 trees | 0.747299 | 0.435821 |
-| **Final blend (0.88 LGBM + 0.12 NN)** | — | **0.747759** | **0.436859** |
-| Baseline (3 epochs, strengthened) | 3 full epochs | 0.688870 | — |
-| + Transformer residual (org embeddings) | 40 + 20 fine-tune | 0.698174 | — |
-| **Task 1&2 cascade: custom 128d embeddings + residual** | encoder 15 ep + 40 + 20 | 0.700189 | — |
-| + Joint fine-tune (unfrozen baseline) | 15 epochs @ 3e-5 | 0.702679 | — |
-| + Fine-tune @ 1e-5 (learnable residual scale) | 15 + 10 epochs | **0.704052** | — |
-
-The **Task 1&2 compliant single-model** result is **AUC 0.7041** —
-the `submission/prediction.zip` in this repo contains those predictions.
-The LightGBM blend (0.7478) is kept for reference only; tree models and
-ensembles are not allowed under the official Task 2 / Task1&2 rules.
-
-These are local validation results, not competition leaderboard scores. Each
-1,000-batch run uses 128 examples per batch; it is not a full pass over the
-6.15-million-row training set.
-
-## Codabench submission
-
-`submission/prediction.zip` contains `prediction.csv` with columns
-`ID,Task1&2` and 343,025 rows. The IDs are sequential (`0` through `343024`)
-in test input order. The submission is the **Task 1&2 compliant**
-single neural network: custom 128-d multimodal item embeddings
-(`src/phase7_item_embedding.py`, trained without CTR labels) feeding the
-baseline MLP + residual Transformer CTR model
-(`src/phase3_checkpoint_transfer.py`, joint fine-tuned).
-
-To reformat predictions after generating
-`src/artifacts/submissions/baseline_transformer_residual_test_probabilities.npy`,
-run:
-
-```bash
-python src/format_codabench_submission.py
-```
+Local validation AUC — not a leaderboard score.
