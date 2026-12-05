@@ -1,7 +1,7 @@
 # WWW2025 MM-CTR — Task 1 & Task 2
 
 Compliant single-model solution for the WWW2025 EReL@MIR Multimodal CTR
-Prediction Challenge. Local validation **AUC = 0.7041**.
+Prediction Challenge. Local validation **AUC = 0.7078**.
 
 Everything runs inside one self-contained notebook:
 
@@ -105,7 +105,8 @@ pCTR        = sigmoid(logit_final)
 | 3 | Residual Transformer (baseline frozen) | 40 × 1000 steps, lr 1e-4 | 0.6987 |
 | 4 | Joint fine-tune (all unfrozen) | 15 × 1000 steps, lr 3e-5 | 0.7027 |
 | 5 | Fine-tune | 15 × 1000 steps, lr 1e-5 | 0.7039 |
-| 6 | Learnable residual scale | 10 × 1000 steps, lr 1e-5 | **0.7041** |
+| 6 | Learnable residual scale | 10 × 1000 steps, lr 1e-5 | 0.7041 |
+| 7 | Residual +40 epochs (120 total) + fine-tunes | 40 + 15 + 15 + 10 × 1000 steps | **0.7078** |
 
 Best checkpoint per phase is kept by validation AUC; test predictions are
 regenerated from the best checkpoint only.
@@ -150,6 +151,7 @@ Epoch budgets are configurable in the first code cell
 | **Task 1&2 cascade (custom embeddings)** | **0.7002** |
 | + joint fine-tune | 0.7027 |
 | + lr 1e-5 fine-tune | 0.7039 |
-| **+ learnable residual scale (final)** | **0.7041** |
+| + learnable residual scale | 0.7041 |
+| + residual epochs 80→120, re-fine-tuned | **0.7078** |
 
 Local validation AUC — not a leaderboard score.
